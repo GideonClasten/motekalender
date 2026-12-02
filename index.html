@@ -385,7 +385,7 @@ main { grid-column:2; grid-row:1; }
     async function refresh(initial = false) {
       try {
         people = await loadVotes();
-        if (initial && live) $('status').textContent = 'Koblet til felles database.';
+        if (initial && live) $('status').textContent = '';
         const own = people.find(p => p.id === uid);
         if (own && initial) {
           selected = new Set(Array.isArray(own.dates) ? own.dates : []);
