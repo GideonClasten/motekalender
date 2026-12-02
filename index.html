@@ -170,6 +170,7 @@ main { grid-column:2; grid-row:1; }
 @media(min-width:1200px) { body { grid-template-columns:minmax(0,1fr) minmax(600px, min(58vw,920px)) minmax(0,1fr); } .bg-collage .three { margin-top:calc(44px + (100vw - min(58vw,920px) - 24px) * .5 * .644); } }
 @media(max-width:600px) { .bg-collage { grid-template-columns:repeat(2,minmax(0,1fr)); } .bg-collage .one { grid-column:1 / -1; } }
 
+.status.success { display:block; padding:16px; margin-top:14px; border:2px solid #65df90; border-radius:14px; background:#123d26; color:#d5ffe2; font-size:17px; font-weight:750; line-height:1.5; text-align:center; }
 </style>
 </head>
 <body>
@@ -209,7 +210,7 @@ main { grid-column:2; grid-row:1; }
             <button class="primary" id="save">Lagre mine datoer</button>
             <button class="ghost" id="clear">Fjern valgte datoer</button>
           </div>
-          <p class="status" id="status"></p>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
         </section>
 
         <section class="card stats">
@@ -409,7 +410,7 @@ main { grid-column:2; grid-row:1; }
 
     $('prev').addEventListener('click', () => { currentMonth.setMonth(currentMonth.getMonth() - 1); renderCalendar(); });
     $('next').addEventListener('click', () => { currentMonth.setMonth(currentMonth.getMonth() + 1); renderCalendar(); });
-    $('clear').addEventListener('click', () => { selected.clear(); renderCalendar(); updateSelectionText(); $('status').textContent = 'Valgte datoer er fjernet.'; });
+    $('clear').addEventListener('click', () => { selected.clear(); renderCalendar(); updateSelectionText(); $('status').classList.remove('success'); $('status').textContent = 'Valgte datoer er fjernet.'; });
 
     $('save').addEventListener('click', async () => {
       const name = $('name').value.trim();
@@ -418,15 +419,18 @@ main { grid-column:2; grid-row:1; }
         return;
       }
       localStorage.setItem(nameKey, name);
+      $('status').classList.remove('success');
       $('status').textContent = 'Lagrer...';
       const vote = { id: uid, name, dates: [...selected].sort() };
       try {
         await saveVote(vote);
+        if (live) $('status').classList.add('success');
         $('status').textContent = live
           ? 'Datoene dine er lagret og delt med alle 🎉'
           : 'Datoene dine er lagret på denne enheten. Koble til databasen for felles deling.';
         await refresh();
       } catch (err) {
+        $('status').classList.remove('success');
         $('status').textContent = 'Kunne ikke lagre: ' + err.message;
       }
     });
