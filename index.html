@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Møtekalender</title>
-  <script src="config.js"></script>
+  <script src="config.js?v=5"></script>
   <style>
     :root {
       --bg: #0c1115;
@@ -260,8 +260,8 @@ main { grid-column:2; grid-row:1; }
       }, options.headers || {});
       const res = await fetch(cfg.url.replace(/\/$/, '') + path, { ...options, headers });
       if (!res.ok) throw new Error('Kunne ikke kontakte databasen');
-      if (res.status === 204) return null;
-      return res.json();
+      const body = await res.text();
+      return body ? JSON.parse(body) : null;
     }
 
     async function loadVotes() {
@@ -272,6 +272,7 @@ main { grid-column:2; grid-row:1; }
     }
 
     async function saveVote(vote) {
+      if (!live) throw new Error('Felles database er ikke konfigurert');
       if (live) {
         await apiFetch('/rest/v1/votes?on_conflict=id', {
           method: 'POST',
@@ -383,13 +384,20 @@ main { grid-column:2; grid-row:1; }
     async function refresh(initial = false) {
       try {
         people = await loadVotes();
+        if (initial && live) $('status').textContent = 'Koblet til felles database.';
         const own = people.find(p => p.id === uid);
-        if (own) {
+        if (own && initial) {
           selected = new Set(Array.isArray(own.dates) ? own.dates : []);
           if (!$('name').value && own.name) $('name').value = own.name;
         } else if (initial) {
+          const localVotes = [...JSON.parse(localStorage.getItem('motekalender-v1') || '[]'), ...JSON.parse(localStorage.getItem(localKey) || '[]')];
+          const localVote = localVotes.reverse().find(p => p.id === uid);
           const rememberedName = localStorage.getItem(nameKey);
-          if (rememberedName) $('name').value = rememberedName;
+          if (localVote) {
+            $('name').value = localVote.name;
+            selected = new Set(localVote.dates || []);
+            if (live) $('status').textContent = 'Tidligere lokale datoer er hentet. Trykk Lagre mine datoer for å dele dem med alle.';
+          } else if (rememberedName) $('name').value = rememberedName;
         }
         renderCalendar();
         updateSelectionText();
@@ -419,10 +427,12 @@ main { grid-column:2; grid-row:1; }
           : 'Datoene dine er lagret på denne enheten. Koble til databasen for felles deling.';
         await refresh();
       } catch (err) {
-        $('status').textContent = 'Noe gikk galt under lagring. Prøv igjen.';
+        $('status').textContent = 'Kunne ikke lagre: ' + err.message;
       }
     });
 
+    $('status').textContent = live ? 'Kobler til felles database...' : 'Demomodus: datoer lagres bare på denne enheten.';
+    renderCalendar(); updateSelectionText();
     refresh(true);
     if (live) setInterval(() => refresh(false), 15000);
   </script>
