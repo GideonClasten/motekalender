@@ -146,7 +146,31 @@
       .day { min-height: 42px; }
       .topline { flex-direction: column; gap: 4px; }
     }
-  </style>
+  
+/* Skarpe bilder i full størrelse, uten overlapping eller beskjæring. */
+body { display:flex; flex-direction:column; }
+body::before,.scrim { display:none; }
+.bg-collage { position:relative; inset:auto; z-index:auto; order:2; width:min(1200px,100%); margin:0 auto 28px; padding:12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:center; overflow:visible; }
+.bg-collage .bg { position:static; inset:auto; width:100%; height:auto; aspect-ratio:var(--photo-ratio); transform:none; background-size:contain; background-repeat:no-repeat; background-position:center; filter:none; opacity:1; border-radius:14px; box-shadow:none; }
+.bg-collage .one { --photo-ratio:1206 / 776; }
+.bg-collage .two { --photo-ratio:832 / 1816; }
+.bg-collage .three { --photo-ratio:1056 / 1408; }
+main { width:100%; order:1; }
+.card { backdrop-filter:none; -webkit-backdrop-filter:none; }
+.deadline { color:#ff5555; background:rgba(255,60,60,.09); border-color:rgba(255,85,85,.35); }
+@media(min-width:1200px) {
+body { display:grid; grid-template-columns:minmax(210px,1fr) minmax(600px,920px) minmax(210px,1fr); align-items:start; gap:12px; }
+main { grid-column:2; grid-row:1; }
+.bg-collage { display:contents; }
+.bg-collage .bg { margin:18px 0; align-self:start; }
+.bg-collage .one { grid-column:1; grid-row:1; margin-top:26px; }
+.bg-collage .two { grid-column:3; grid-row:1; margin-top:26px; }
+.bg-collage .three { grid-column:1; grid-row:1; margin-top:calc(26px + (100vw - min(920px, 60vw)) * .32); }
+}
+@media(min-width:1200px) { body { grid-template-columns:minmax(0,1fr) minmax(600px, min(58vw,920px)) minmax(0,1fr); } .bg-collage .three { margin-top:calc(44px + (100vw - min(58vw,920px) - 24px) * .5 * .644); } }
+@media(max-width:600px) { .bg-collage { grid-template-columns:repeat(2,minmax(0,1fr)); } .bg-collage .one { grid-column:1 / -1; } }
+
+</style>
 </head>
 <body>
   <div class="bg-collage" aria-hidden="true">
